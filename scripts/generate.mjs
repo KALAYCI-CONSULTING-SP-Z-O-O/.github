@@ -11,10 +11,9 @@ const SERVICES = [
   ['Translation', 'Polish and Turkish', 'speech'],
 ];
 const PRODUCTS = [
-  ['migraagent', 'MigraAgent', 'migraagent.com', ['CRM for immigration and legal', 'offices, with an AI assistant.']],
-  ['website', 'Kalaycı Consulting', 'kalayciconsulting.pl', ['Services, guides and calculators', 'in Polish, Turkish and English.']],
-  ['polonyauzmanim', 'Polonya Uzmanım', 'polonyauzmanim.pl', ['Residence and company setup', 'advice for Turks in Poland.']],
-  ['dronla', 'dronla', 'dronla.pl', ['Professional drone filming', 'services all over Poland.']],
+  ['website', 'Kalaycı Consulting', 'kalayciconsulting.pl', ['Services, guides and', 'calculators in Polish,', 'Turkish and English.']],
+  ['polonyauzmanim', 'Polonya Uzmanım', 'polonyauzmanim.pl', ['Residence and company', 'setup advice for Turks', 'in Poland.']],
+  ['dronla', 'dronla', 'dronla.pl', ['Professional drone', 'filming services all', 'over Poland.']],
 ];
 const LINKS = [['website', 'Website'], ['email', 'Email'], ['whatsapp', 'WhatsApp'], ['linkedin', 'LinkedIn']];
 
@@ -25,8 +24,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const text = (s, x, y, size, fill, o = {}) => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${o.w ?? 400}"${o.mid ? ' text-anchor="middle"' : ''}${o.ls ? ` letter-spacing="${o.ls}"` : ''}>${esc(s)}</text>`;
 // Everything rests in its finished state, so the pictures are complete without animation.
 const CSS = `text{font-family:Inter,'Segoe UI',-apple-system,Helvetica,Arial,sans-serif}
-.up{animation:up .8s ease-out backwards}.r1{animation:turn 120s linear infinite}.r2{animation:turn 90s linear infinite reverse}
-@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes turn{to{transform:rotate(360deg)}}
+.up{animation:up .8s ease-out backwards}.pulse{animation:pulse 2.4s ease-in-out infinite}.r1{animation:turn 120s linear infinite}.r2{animation:turn 90s linear infinite reverse}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes pulse{50%{opacity:.25}}@keyframes turn{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}`;
 const card = (w, h, alt, body, bg = C.bg) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(alt)}"><title>${esc(alt)}</title><style>${CSS}</style><defs><clipPath id="c"><rect width="${w}" height="${h}" rx="14"/></clipPath></defs><g clip-path="url(#c)"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</g><rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="14" fill="none" stroke="${C.line}"/></svg>\n`;
 // guilloche: the fine interlaced line work printed on residence cards and official documents
@@ -74,10 +73,34 @@ const out = {};
   out.services = card(900, 356, `How we help: ${SERVICES.map(([a, s]) => `${a} (${s})`).join('; ')}`, b);
 }
 
-/* ---------- products and links ---------- */
+/* ---------- MigraAgent, the main product ---------- */
+{
+  const amber = '#f0a530';
+  let b = `<circle cx="700" cy="190" r="300" fill="${amber}" opacity=".06"/><circle cx="700" cy="190" r="210" fill="${amber}" opacity=".07"/>`;
+  b += '<g transform="translate(48 44)" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><rect width="64" height="64" rx="14" fill="#fff"/><path d="M13 50V23L32 40" stroke="#1F3251"/><path d="M32 40L51 23V50" stroke="#C9861A"/><circle cx="32" cy="12" r="5" fill="#C9861A" stroke="none"/></g>';
+  b += text('MigraAgent', 130, 91, 42, C.text, { w: 800 });
+  b += text('The CRM for immigration', 48, 158, 27, C.text, { w: 600 }) + text('offices and law firms', 48, 192, 27, C.text, { w: 600 });
+  ['Every case, document and deadline together', 'Residence and passport expiry in view', 'Built-in AI assistant, separate data per office'].forEach((l, i) => {
+    const y = 238 + i * 32;
+    b += `<g class="up" style="animation-delay:${n(0.2 + i * 0.12)}s"><path d="M49 ${y - 7}l5 5 10-11" fill="none" stroke="${amber}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${text(l, 76, y, 19, C.dim)}</g>`;
+  });
+  b += `<rect x="48" y="330" width="230" height="50" rx="25" fill="${amber}"/>${text('migraagent.com  →', 163, 362, 20, '#1a1203', { w: 700, mid: true })}`;
+  // a simplified case screen
+  b += `<g class="up" style="animation-delay:.3s"><rect x="556" y="48" width="296" height="330" rx="16" fill="#0d1526" stroke="${amber}" stroke-opacity=".45" stroke-width="1.5"/>`;
+  b += text('Residence permit', 580, 88, 21, C.text, { w: 700 }) + text('Client case', 580, 114, 17, C.dim);
+  b += `<path d="M590 150V272" stroke="${C.line}" stroke-width="3"/><path d="M590 150V231" stroke="${amber}" stroke-width="3"/>`;
+  [['Documents collected', 1], ['Application filed', 1], ['Fingerprints', 2], ['Decision', 0]].forEach(([l, st], i) => {
+    const y = 150 + i * 40.5;
+    b += `<circle cx="590" cy="${y}" r="9" fill="${st === 1 ? amber : '#0d1526'}" stroke="${st ? amber : C.line}" stroke-width="3"/>` + (st === 1 ? `<path d="M586 ${y}l3 3 5-6" fill="none" stroke="#1a1203" stroke-width="2"/>` : '') + text(l, 614, y + 6, 18, st ? C.text : C.dim, { w: st === 2 ? 700 : 400 });
+  });
+  b += `<rect x="580" y="308" width="248" height="46" rx="10" fill="${amber}" fill-opacity=".14"/>${text('Passport expires soon', 616, 337, 18, '#ffd08a', { w: 600 })}<circle class="pulse" cx="599" cy="331" r="6" fill="${amber}"/></g>`;
+  out['product-migraagent'] = card(900, 426, 'MigraAgent (migraagent.com): the CRM for immigration offices and law firms. Every case, document and deadline together, residence and passport expiry in view, built-in AI assistant, separate data per office', b, C.panel);
+}
+
+/* ---------- other products and links ---------- */
 for (const [id, name, site, lines] of PRODUCTS) {
-  const b = `<g transform="translate(424 20)">${ring(74, 13, 16, 4, C.gold, 0.35, 'r1')}${ring(48, 10, 12, 4, C.gold, 0.35, 'r2')}</g>` + text(name, 30, 58, 27, C.text, { w: 700 }) + text(site, 30, 88, 19, C.gold, { w: 500 }) + lines.map((l, i) => text(l, 30, 130 + i * 28, 20, C.dim)).join('');
-  out[`product-${id}`] = card(444, 186, `${name} (${site}): ${lines.join(' ')}`, b, C.panel);
+  const b = `<g transform="translate(282 8)">${ring(56, 10, 14, 4, C.gold, 0.35, 'r1')}</g>` + text(name, 24, 54, 24, C.text, { w: 700 }) + text(site, 24, 82, 18, C.gold, { w: 500 }) + lines.map((l, i) => text(l, 24, 122 + i * 27, 20, C.dim)).join('');
+  out[`product-${id}`] = card(290, 202, `${name} (${site}): ${lines.join(' ')}`, b, C.panel);
 }
 for (const [id, name] of LINKS) {
   const main = id === 'website';
