@@ -3,12 +3,14 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 /* ---------- edit here ---------- */
 const SERVICES = [
-  ['Residence permits', 'Temporary, permanent, EU', 'card'],
-  ['Citizenship', 'Recognition and grant', 'passport'],
-  ['Company formation', 'Sp. z o.o. and sole traders', 'building'],
-  ['PESEL and meldunek', 'Address and ID number', 'form'],
-  ['Driving licence', 'Exchange for a Polish one', 'wheel'],
-  ['Translation', 'Polish and Turkish', 'speech'],
+  ['residence', 'Residence and citizenship', 'Permits, EU residence, citizenship', 'card'],
+  ['company', 'Company formation', 'Sp. z o.o. and sole traders', 'building'],
+  ['visa', 'Visas and invitations', 'Applications and travel documents', 'passport'],
+  ['pesel', 'PESEL and meldunek', 'ID number and address registration', 'form'],
+  ['licence', 'Driving licence', 'Exchange for a Polish licence', 'wheel'],
+  ['translation', 'Translation', 'Polish and Turkish', 'speech'],
+  ['study', 'Study in Poland', 'Choosing a university and applying', 'cap'],
+  ['insurance', 'Health insurance', 'Cover for foreigners in Poland', 'shield'],
 ];
 const PRODUCTS = [
   ['website', 'Kalaycı Consulting', 'kalayciconsulting.pl', ['Services, guides and', 'calculators in Polish,', 'Turkish and English.']],
@@ -63,14 +65,14 @@ const out = {};
     building: '<path d="M6 37V9l15-6v34M21 15l13 5v17M2 37h36M11 14v0M11 14h5M11 21h5M11 28h5M26 25h3M26 31h3"/>',
     form: '<path d="M8 3h17l8 8v26H8zM25 3v8h8M14 18h13M14 24h13M14 30h7"/>',
     wheel: '<circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="4"/><path d="M16 19L4 16M24 19l12-3M20 24v13"/>',
+    cap: '<path d="M20 6L2 15l18 9 18-9zM9 19v10c5 5 17 5 22 0V19M38 15v12"/>',
+    shield: '<path d="M20 3l15 5v11c0 9-6 15-15 18C11 34 5 28 5 19V8zM20 13v12M14 19h12"/>',
     speech: '<path d="M3 5h23v17H13l-6 6v-6H3zM30 13h7v17h-4v6l-6-6H16v-4M9 11h11M9 16h7"/>',
   };
-  let b = text('How we help', 48, 60, 27, C.text, { w: 700 });
-  SERVICES.forEach(([name, sub, icon], i) => {
-    const x = 48 + (i % 2) * 412, y = 92 + Math.floor(i / 2) * 84;
-    b += `<g class="up" style="animation-delay:${n(i * 0.08)}s"><g transform="translate(${x} ${y + 4})" fill="none" stroke="${C.gold}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${I[icon]}</g>${text(name, x + 62, y + 19, 22, C.text, { w: 600 })}${text(sub, x + 62, y + 46, 19, C.dim)}</g>`;
-  });
-  out.services = card(900, 356, `How we help: ${SERVICES.map(([a, s]) => `${a} (${s})`).join('; ')}`, b);
+  for (const [id, name, sub, icon] of SERVICES) {
+    const b = `<g transform="translate(26 27)" fill="none" stroke="${C.gold}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${I[icon]}</g>` + text(name, 86, 42, 22, C.text, { w: 600 }) + text(sub, 86, 69, 18, C.dim);
+    out[`service-${id}`] = card(444, 94, `${name}: ${sub}`, b);
+  }
 }
 
 /* ---------- MigraAgent, the main product ---------- */
@@ -99,7 +101,7 @@ const out = {};
 
 /* ---------- other products and links ---------- */
 for (const [id, name, site, lines] of PRODUCTS) {
-  const b = `<g transform="translate(282 8)">${ring(56, 10, 14, 4, C.gold, 0.35, 'r1')}</g>` + text(name, 24, 54, 24, C.text, { w: 700 }) + text(site, 24, 82, 18, C.gold, { w: 500 }) + lines.map((l, i) => text(l, 24, 122 + i * 27, 20, C.dim)).join('');
+  const b = `<g transform="translate(290 0)">${ring(34, 8, 11, 4, C.gold, 0.35, 'r1')}</g>` + text(name, 24, 54, 24, C.text, { w: 700 }) + text(site, 24, 82, 18, C.gold, { w: 500 }) + lines.map((l, i) => text(l, 24, 122 + i * 27, 20, C.dim)).join('');
   out[`product-${id}`] = card(290, 202, `${name} (${site}): ${lines.join(' ')}`, b, C.panel);
 }
 for (const [id, name] of LINKS) {
